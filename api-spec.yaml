@@ -1,0 +1,1151 @@
+openapi: 3.1.0
+info:
+  title: "Micelio CaaS Core Engine | Motor de Liquidaci\xF3n Clim\xE1tica"
+  description: "\n## Protocolo Micelio: Infraestructura de Liquidaci\xF3n de Activos\
+    \ Clim\xE1ticos de Alta Frecuencia.\n*(The High-Frequency Climate Asset Settlement\
+    \ Infrastructure)*\n\nMicelio proporciona la capa tecnol\xF3gica para la liquidaci\xF3\
+    n de activos ambientales a alta velocidad. \nEl protocolo permite la conversi\xF3\
+    n fluida de certificados de carbono institucionales en \nunidades granulares (gramos)\
+    \ listas para la integraci\xF3n comercial global.\n\n### Pilares de Infraestructura:\n\
+    * **Tokenizaci\xF3n Just-In-Time (JIT):** Emisi\xF3n algor\xEDtmica de activos\
+    \ impulsada por la demanda retail en tiempo real, optimizando la liquidez.\n*\
+    \ **Enrutamiento de Liquidez Equitativo:** Distribuci\xF3n inteligente del volumen\
+    \ de liquidaci\xF3n entre diversos proyectos para asegurar la neutralidad del\
+    \ mercado.\n* **Integridad Blockchain Institucional:** Registro de auditor\xED\
+    a permanente y no-custodio impulsado por la Subred Micelio en Avalanche.\n* **Motor\
+    \ de Liquidaci\xF3n As\xEDncrono:** Arquitectura de alto rendimiento capaz de\
+    \ procesar miles de micro-transacciones por segundo.\n\n### Flujo de Integraci\xF3\
+    n T\xE9cnica:\n1. **Autorizaci\xF3n:** Solicite la liquidaci\xF3n a trav\xE9s\
+    \ del gateway `/v1/compensate`.\n2. **Inmutabilidad:** Cada operaci\xF3n genera\
+    \ un `transaction_hash` persistente en el Ledger de Micelio.\n3. **Certificaci\xF3\
+    n:** Emisi\xF3n autom\xE1tica de pruebas de impacto digitales y f\xEDsicas (habilitadas\
+    \ para QR).\n\n*Para soporte institucional, llaves de API o consultas estrat\xE9\
+    gicas: engineering@micelio.io*\n"
+  contact:
+    name: Micelio Engineering Group
+    url: https://micelio.io/infrastructure
+    email: engineering@micelio.io
+  license:
+    name: Proprietary - Micelio Labs (Software de Grado Institucional)
+  version: 1.5.0
+paths:
+  /v1/compensate:
+    post:
+      tags:
+      - Retail Operations
+      summary: "Autorizaci\xF3n de Liquidaci\xF3n | Settlement Authorization"
+      operationId: compensate_v1_compensate_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompensateRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompensateResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/stats:
+    get:
+      tags:
+      - Network Governance
+      summary: Get Stats
+      description: "## Estad\xEDsticas Globales de la Red (Global Network Statistics)\n\
+        Proporciona KPIs en tiempo real sobre el rendimiento del sistema, ingresos\
+        \ y volumen total de compensaci\xF3n de carbono.\n*(Provides real-time KPIs\
+        \ on system performance, revenue, and total carbon offset volume).*"
+      operationId: get_stats_v1_stats_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/ledger:
+    get:
+      tags:
+      - Network Governance
+      summary: Get Ledger
+      description: "## Libro de Auditor\xEDa Unificado (Unified Audit Ledger)\nRetorna\
+        \ un flujo de actividad de alta fidelidad de todas las operaciones de liquidaci\xF3\
+        n.\n*(Returns a high-fidelity activity feed of all settlement operations).*"
+      operationId: get_ledger_v1_ledger_get
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 20
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/reports/merchants/{retail_id}/download:
+    get:
+      tags:
+      - Retail Operations
+      summary: Download Merchant Report
+      description: "## Certificaci\xF3n de Impacto Institucional (Institutional Impact\
+        \ Certification - PDF)\nGenera un certificado formal de impacto ambiental\
+        \ para socios retail en formato PDF.\n*(Generates a formal certificate of\
+        \ environmental impact for retail partners in PDF format).*"
+      operationId: download_merchant_report_v1_reports_merchants__retail_id__download_get
+      parameters:
+      - name: retail_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Retail Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/admin/projects:
+    get:
+      tags:
+      - Network Governance
+      summary: List Admin Projects
+      description: '## Lista Administrativa de Proyectos (Administrative Project List)
+
+        Retorna todos los proyectos registrados con su estado operativo actual.
+
+        *(Returns all registered projects with their current operational status).*'
+      operationId: list_admin_projects_v1_admin_projects_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/admin/projects/{project_id}/toggle-status:
+    post:
+      tags:
+      - Network Governance
+      summary: Toggle Project Status
+      description: "## Gesti\xF3n del Ciclo de Vida del Proyecto (Project Lifecycle\
+        \ Management)\nInterruptor administrativo para pausar o reanudar la liquidez\
+        \ del proyecto en el pool global.\n*(Administrative toggle to pause or resume\
+        \ project liquidity in the global pool).*"
+      operationId: toggle_project_status_v1_admin_projects__project_id__toggle_status_post
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Project Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/audit/{tx_hash}:
+    get:
+      summary: Get Audit Trail
+      description: "## Consulta de Trazabilidad P\xFAblica (Public Audit Trail)\n\
+        Endpoint p\xFAblico para que los usuarios finales verifiquen su Prueba de\
+        \ Impacto. \nReconstruye el linaje completo del gramo liquidado.\n*(Public\
+        \ endpoint for end-users to verify their Proof of Impact. Reconstructs the\
+        \ full lineage of the burned gram).*"
+      operationId: get_audit_trail_v1_audit__tx_hash__get
+      parameters:
+      - name: tx_hash
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Tx Hash
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/standard/inventory:
+    get:
+      tags:
+      - Audit & Standards
+      summary: Get Standard Inventory
+      description: "## Auditor\xEDa de Inventario Institucional (Institutional Inventory\
+        \ Audit)\nRetorna el estado en tiempo real y la disponibilidad de todos los\
+        \ lotes (tranches) en la red.\n*(Returns the real-time status and availability\
+        \ of all tranches across the network).*"
+      operationId: get_standard_inventory_v1_standard_inventory_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/blockchain/tokenize/{project_id}:
+    post:
+      tags:
+      - Blockchain & Tokenization
+      summary: Trigger Tokenization
+      description: "## Despacho de Tokenizaci\xF3n de Activos (Asset Tokenization\
+        \ Dispatch)\nActualiza un lote con un hash de transacci\xF3n real de blockchain\
+        \ y activa la cuota retail.\n*(Updates a tranche with a real blockchain transaction\
+        \ hash and activates the quota).*"
+      operationId: trigger_tokenization_v1_blockchain_tokenize__project_id__post
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Project Id
+      - name: tranche_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Tranche Id
+      - name: tx_hash
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Tx Hash
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/blockchain/vault/{project_code}:
+    get:
+      tags:
+      - Blockchain & Tokenization
+      summary: Get Vault Status
+      description: "## Estado de B\xF3veda (On-Chain Balance)\nConsulta en tiempo\
+        \ real la disponibilidad de gramos en el contrato inteligente de Avalanche."
+      operationId: get_vault_status_v1_blockchain_vault__project_code__get
+      parameters:
+      - name: project_code
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Project Code
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/blockchain/burn-queue:
+    get:
+      tags:
+      - Blockchain & Tokenization
+      summary: Get Burn Queue
+      description: "## Cola de Liquidaci\xF3n (Pending Batch)\nMuestra los gramos\
+        \ recaudados en el Ledger que est\xE1n esperando el pr\xF3ximo batch de quema\
+        \ oficial."
+      operationId: get_burn_queue_v1_blockchain_burn_queue_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/blockchain/history:
+    get:
+      tags:
+      - Blockchain & Tokenization
+      summary: Get Blockchain History
+      description: '## Historial de Liquidaciones Oficiales
+
+        Registro de todas las toneladas que han sido oficialmente retiradas de la
+        blockchain.'
+      operationId: get_blockchain_history_v1_blockchain_history_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/standard/projects:
+    get:
+      tags:
+      - Audit & Standards
+      summary: List All Projects
+      description: "## Portafolio Global de Proyectos (Global Project Portfolio)\n\
+        Retorna una lista exhaustiva de todos los proyectos de conservaci\xF3n gestionados\
+        \ por el protocolo.\n*(Returns a comprehensive list of all conservation projects\
+        \ managed by the protocol).*"
+      operationId: list_all_projects_v1_standard_projects_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/standards/{standard_id}/invoice-preview:
+    get:
+      tags:
+      - Audit & Standards
+      summary: Preview Micelio Invoice
+      description: "## Conciliaci\xF3n de Tasas Tecnol\xF3gicas (Technology Fee Reconciliation)\n\
+        Genera una vista previa financiera de las comisiones tecnol\xF3gicas adeudadas\
+        \ al Protocolo Micelio.\n*(Generates a financial preview of the technology\
+        \ fees owed to the Micelio Protocol).*"
+      operationId: preview_micelio_invoice_v1_standards__standard_id__invoice_preview_get
+      parameters:
+      - name: standard_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Standard Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/admin/settings:
+    get:
+      tags:
+      - Network Governance
+      summary: Get Settings List
+      description: "## Auditor\xEDa de Configuraci\xF3n del Protocolo (Protocol Configuration\
+        \ Audit)\nRetorna todos los par\xE1metros econ\xF3micos globales que gobiernan\
+        \ actualmente el Motor Micelio.\n*(Returns all global economic parameters\
+        \ currently governing the Micelio Engine).*"
+      operationId: get_settings_list_v1_admin_settings_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/standard/originators:
+    get:
+      tags:
+      - Audit & Standards
+      summary: List Originators
+      description: "## Directorio Institucional de Originadores (Institutional Originator\
+        \ Directory)\nRetorna todos los originadores de activos clim\xE1ticos registrados\
+        \ (ej. desarrolladores de proyectos).\n*(Returns all registered climate asset\
+        \ originators (e.g., project developers)).*"
+      operationId: list_originators_v1_standard_originators_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/merchants:
+    get:
+      tags:
+      - Retail Operations
+      summary: List Merchants
+      description: '## Directorio de Comercios (Merchant Directory)
+
+        Retorna todas las marcas retail registradas gestionadas por el protocolo Micelio.
+
+        *(Returns all registered retail brands managed by the Micelio protocol).*'
+      operationId: list_merchants_v1_merchants_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/standards:
+    get:
+      tags:
+      - Audit & Standards
+      summary: List Standards
+      description: "## Directorio de Est\xE1ndares (Standards Directory)\nRetorna\
+        \ todos los est\xE1ndares ambientales registrados en el protocolo.\n*(Returns\
+        \ all environmental standards registered in the protocol).*"
+      operationId: list_standards_v1_standards_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/standard/upload-projects:
+    post:
+      tags:
+      - Audit & Standards
+      summary: Upload Projects Csv
+      operationId: upload_projects_csv_v1_standard_upload_projects_post
+      parameters:
+      - name: standard_id
+        in: query
+        required: true
+        schema:
+          type: integer
+          title: Standard Id
+      - name: name
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Name
+      - name: code
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Code
+      - name: registry_id
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Registry Id
+      - name: originator_name
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Originator Name
+      - name: originator_country
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Originator Country
+      - name: titular
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Titular
+      - name: titular_nit
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Titular Nit
+      - name: originator_nit
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Originator Nit
+      - name: validator
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Validator
+      - name: verifier
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Verifier
+      - name: methodology
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: REDD+ 1.0 COLCX
+          title: Methodology
+      - name: version
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: V1.0
+          title: Version
+      - name: sector
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: "Forestaci\xF3n"
+          title: Sector
+      - name: activity
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: REDD+
+          title: Activity
+      - name: location
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Location
+      - name: hectares
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: 0.0
+          title: Hectares
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/standard/upload-inventory:
+    post:
+      tags:
+      - Audit & Standards
+      summary: Upload Inventory Csv
+      operationId: upload_inventory_csv_v1_standard_upload_inventory_post
+      parameters:
+      - name: project_id
+        in: query
+        required: true
+        schema:
+          type: integer
+          title: Project Id
+      - name: vintage_year
+        in: query
+        required: true
+        schema:
+          type: integer
+          title: Vintage Year
+      - name: serial_range
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Serial Range
+      - name: tonnes_total
+        in: query
+        required: true
+        schema:
+          type: number
+          title: Tonnes Total
+      - name: buffer_percent
+        in: query
+        required: false
+        schema:
+          type: number
+          default: 0.15
+          title: Buffer Percent
+      - name: unit_price_usd
+        in: query
+        required: false
+        schema:
+          type: number
+          default: 28.0
+          title: Unit Price Usd
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/admin/settings/{key}:
+    post:
+      tags:
+      - Network Governance
+      summary: Update Setting
+      description: "## Despacho de Gobernanza Econ\xF3mica (Economic Governance Dispatch)\n\
+        Actualiza un par\xE1metro econ\xF3mico cr\xEDtico del protocolo.\n*(Updates\
+        \ a critical economic parameter of the protocol).*"
+      operationId: update_setting_v1_admin_settings__key__post
+      parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Key
+      - name: value
+        in: query
+        required: true
+        schema:
+          type: number
+          title: Value
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/merchants/{retail_id}:
+    get:
+      tags:
+      - Retail Operations
+      summary: Get Merchant Profile
+      description: "## Perfil de Identidad del Comercio (Merchant Identity Profile)\n\
+        Retorna la configuraci\xF3n comercial y t\xE9cnica para un socio retail.\n\
+        *(Returns the commercial and technical configuration for a retail partner).*"
+      operationId: get_merchant_profile_v1_merchants__retail_id__get
+      parameters:
+      - name: retail_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Retail Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    patch:
+      tags:
+      - Retail Operations
+      summary: Update Merchant Profile
+      description: "## Despacho del Motor de L\xF3gica (Logic Engine Dispatch)\nActualiza\
+        \ las reglas de negocio para un socio retail espec\xEDfico (ej. porcentaje\
+        \ de comisi\xF3n).\n*(Updates the business rules for a specific retail partner\
+        \ (e.g., fee percentage)).*"
+      operationId: update_merchant_profile_v1_merchants__retail_id__patch
+      parameters:
+      - name: retail_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Retail Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MerchantUpdateRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/standard/projects/{project_id}:
+    delete:
+      tags:
+      - Audit & Standards
+      summary: Delete Project
+      operationId: delete_project_v1_standard_projects__project_id__delete
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Project Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/standard/originators/{originator_id}:
+    delete:
+      tags:
+      - Audit & Standards
+      summary: Delete Originator
+      operationId: delete_originator_v1_standard_originators__originator_id__delete
+      parameters:
+      - name: originator_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Originator Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/standard/inventory/{tranche_id}:
+    delete:
+      tags:
+      - Audit & Standards
+      summary: Delete Tranche
+      operationId: delete_tranche_v1_standard_inventory__tranche_id__delete
+      parameters:
+      - name: tranche_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Tranche Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/standard/projects/{project_id}/set-vault:
+    post:
+      tags:
+      - Audit & Standards
+      summary: Set Project Vault
+      operationId: set_project_vault_v1_standard_projects__project_id__set_vault_post
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Project Id
+      - name: vault_address
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Vault Address
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/projects/{project_id}/metadata/publish:
+    post:
+      tags:
+      - Blockchain & Tokenization
+      summary: Publish Project Metadata
+      description: '## Despacho de Metadatos IPFS (IPFS Metadata Dispatch)
+
+        Consolida los datos del proyecto y el vintage en un paquete de metadatos NFT
+        profesional y los ancla a IPFS.
+
+        *(Consolidates project and vintage data into a professional NFT metadata bundle
+        and pins it to IPFS).*'
+      operationId: publish_project_metadata_v1_projects__project_id__metadata_publish_post
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Project Id
+      - name: tranche_id
+        in: query
+        required: true
+        schema:
+          type: integer
+          title: Tranche Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/projects/{project_id}/images/upload:
+    post:
+      tags:
+      - Blockchain & Tokenization
+      summary: Upload Project Image
+      operationId: upload_project_image_v1_projects__project_id__images_upload_post
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Project Id
+      - name: image_url
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Image Url
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /health:
+    get:
+      tags:
+      - System
+      summary: Health
+      operationId: health_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+components:
+  schemas:
+    CompensateRequest:
+      properties:
+        retail_id:
+          type: string
+          title: Retail Id
+          description: "ID \xFAnico del comercio o sucursal (ej: CAFE_VALDEZ_001)"
+          example: CAFE_VALDEZ_001
+        amount_fiat:
+          type: number
+          title: Amount Fiat
+          description: "Monto total de la transacci\xF3n en moneda local"
+          example: 45000.0
+        currency:
+          type: string
+          title: Currency
+          description: "C\xF3digo de moneda (COP, USD, BRL)"
+          default: USD
+          example: COP
+        project_code:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Project Code
+          description: "C\xF3digo del proyecto (ej: P32). Use 'AUTO' para ruteo equitativo\
+            \ autom\xE1tico."
+          default: AUTO
+          example: AUTO
+        category:
+          type: string
+          title: Category
+          description: "Categor\xEDa de la compra para anal\xEDtica de impacto"
+          default: RETAIL
+          example: RETAIL
+        item_description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Item Description
+          description: "Descripci\xF3n del producto o servicio"
+          example: "Caf\xE9 Latte Grande"
+        customer_email:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Customer Email
+          description: "Email para env\xEDo de factura verde"
+          example: cliente@email.com
+        customer_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Customer Name
+          description: Nombre del cliente para el certificado
+          example: "Juan P\xE9rez"
+        device_info:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Device Info
+          description: "Informaci\xF3n del dispositivo (Browser, OS)"
+          example: Chrome/Windows
+        location_context:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Location Context
+          description: "Contexto de ubicaci\xF3n (Centro Comercial, Aeropuerto)"
+          example: CC Andino - Local 102
+        country:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Country
+          description: "Pa\xEDs de origen de la transacci\xF3n"
+          default: Colombia
+          example: Colombia
+        customer_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Customer Id
+          description: Documento de identidad del cliente
+          example: '123456789'
+        customer_type:
+          type: string
+          title: Customer Type
+          description: 'Tipo de cliente: PERSON o COMPANY'
+          default: PERSON
+          example: PERSON
+        customer_age:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Customer Age
+          description: "Edad del cliente para segmentaci\xF3n de impacto"
+          example: 28
+      type: object
+      required:
+      - retail_id
+      - amount_fiat
+      title: CompensateRequest
+    CompensateResponse:
+      properties:
+        transaction_hash:
+          type: string
+          title: Transaction Hash
+          description: "Hash \xFAnico de auditor\xEDa en el Ledger de Micelio"
+          example: 0x_LEDGER_a1b2c3d4...
+        grams_offset:
+          type: number
+          title: Grams Offset
+          description: Cantidad de gramos de CO2 efectivamente retirados
+          example: 145.2
+        project_name:
+          type: string
+          title: Project Name
+          description: "Nombre del proyecto de conservaci\xF3n beneficiado"
+          example: "K\xDAMAVI (Proyecto 32)"
+        status:
+          type: string
+          title: Status
+          description: "Estado de la operaci\xF3n"
+          default: success
+          example: success
+        certificate_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Certificate Url
+          description: "Link p\xFAblico para ver el certificado de impacto"
+          example: https://micelio.io/audit/0x_hash
+        fiscal_line_text:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Fiscal Line Text
+          description: Texto legal para imprimir en el ticket fiscal
+          example: MICELIO CO2 OFFSET (KUMAVI)
+        qr_code_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Qr Code Url
+          description: "URL corta para generar el c\xF3digo QR en el ticket"
+          example: https://mcl.io/q/a1b2c3
+      type: object
+      required:
+      - transaction_hash
+      - grams_offset
+      - project_name
+      title: CompensateResponse
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    MerchantUpdateRequest:
+      properties:
+        fee_percentage:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Fee Percentage
+        fixed_fee_cop:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Fixed Fee Cop
+        is_active:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Is Active
+      type: object
+      title: MerchantUpdateRequest
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+tags:
+- name: Retail Operations
+  description: "Operaciones Retail | Endpoints para micro-liquidaci\xF3n de alta frecuencia,\
+    \ integraci\xF3n de comercios y certificaci\xF3n de impacto. (API endpoints for\
+    \ high-frequency micro-settlement, merchant integration, and retail proof-of-impact\
+    \ certification)."
+- name: Network Governance
+  description: "Gobernanza de Red | Control administrativo, par\xE1metros econ\xF3\
+    micos globales y monitoreo de salud del Protocolo Micelio. (Administrative control,\
+    \ global economic parameter management, and network health monitoring for the\
+    \ Micelio Protocol)."
+- name: Audit & Standards
+  description: "Auditor\xEDa y Est\xE1ndares | Capa de transparencia institucional\
+    \ para est\xE1ndares ambientales (ej. COLCX), auditores y originadores. (Institutional\
+    \ transparency layer for environmental standards, third-party auditors, and project\
+    \ originators)."
+- name: Blockchain & Tokenization
+  description: "Blockchain y Tokenizaci\xF3n | Infraestructura Web3 para emisi\xF3\
+    n de activos JIT, gesti\xF3n de b\xF3vedas soberanas e inmutabilidad en Avalanche.\
+    \ (Web3 infrastructure orchestration for JIT asset issuance, sovereign vault management,\
+    \ and on-chain immutability on Avalanche)."
+- name: System
+  description: "Sistema | Monitoreo de salud de la infraestructura y servicios de\
+    \ diagn\xF3stico. (Core infrastructure health monitoring and diagnostic services)."
