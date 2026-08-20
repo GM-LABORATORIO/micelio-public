@@ -16,7 +16,7 @@ Micelio is a Carbon-as-a-Service (CaaS) infrastructure that converts heavy clima
 
 ### 1. Obtain an API Key
 To interact with our infrastructure, you need an API key.
-- **Sandbox (Testnet)**: Register at [(https://micelio-caas.vercel.app/)]([https://micelio.app/dev](https://micelio-caas.vercel.app/docs) to get your sandbox key immediately.
+- **Sandbox (Testnet)**: Register at [(https://micelio-caas.vercel.app/)](https://micelio-caas.vercel.app/docs) to get your sandbox key immediately.
 - **Production (Mainnet)**: Requires an institutional verification process (KYB).
 
 ### 2. Basic Integration (Javascript)
